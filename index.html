@@ -169,6 +169,113 @@ function addGlory(){
  document.getElementById('playerName').value='';
  document.getElementById('glory').value='';
 }
+<script>
+const KEY = "premXGloryData";
+
+let data = {
+  guildName: "",
+  guildId: "",
+  records: []
+};
+
+try {
+  const saved = localStorage.getItem(KEY);
+  if (saved) data = JSON.parse(saved);
+  if (!Array.isArray(data.records)) data.records = [];
+} catch(e) {
+  data.records = [];
+}
+
+function saveData() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+function render() {
+  const total = data.records.reduce(
+    (sum, r) => sum + r.amount, 0
+  );
+
+  const members = new Set(
+    data.records.map(r => r.name.toLowerCase())
+  );
+
+  document.getElementById("total").innerText = total;
+  document.getElementById("entries").innerText =
+    data.records.length;
+  document.getElementById("members").innerText =
+    members.size;
+
+  const list = document.getElementById("playerList");
+  list.innerHTML = "";
+
+  if (data.records.length === 0) {
+    list.textContent = "No players added yet.";
+  }
+
+  data.records.forEach(r => {
+    const item = document.createElement("div");
+    item.className = "player";
+
+    const name = document.createElement("span");
+    name.textContent = r.name;
+
+    const score = document.createElement("span");
+    score.className = "green";
+    score.textContent = "+" + r.amount;
+
+    item.append(name, score);
+    list.appendChild(item);
+  });
+
+  if (data.guildName) {
+    document.getElementById("guildResult").innerText =
+      "Guild: " + data.guildName +
+      " | ID: " + data.guildId;
+  }
+}
+
+function saveGuild() {
+  const name = document.getElementById("guildName").value.trim();
+  const id = document.getElementById("guildId").value.trim();
+
+  if (!name || !id) {
+    alert("Enter Guild Name and ID");
+    return;
+  }
+
+  data.guildName = name;
+  data.guildId = id;
+  saveData();
+  render();
+
+  alert("Guild Information Saved!");
+}
+
+function addGlory() {
+  const name = document.getElementById("playerName").value.trim();
+  const amount = Number(document.getElementById("glory").value);
+
+  if (!name || !Number.isSafeInteger(amount) || amount <= 0) {
+    alert("Enter valid Player Name and Glory");
+    return;
+  }
+
+  data.records.push({
+    name: name,
+    amount: amount
+  });
+
+  saveData();
+  render();
+
+  document.getElementById("playerName").value = "";
+  document.getElementById("glory").value = "";
+
+  document.getElementById("result").innerText =
+    "Glory Saved Successfully!";
+}
+
+render();
 </script>
 
 </body>
